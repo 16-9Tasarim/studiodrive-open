@@ -1,0 +1,65 @@
+{
+  "name": "studiodrive-desktop",
+  "version": "1.3.1",
+  "description": "StudioDrive - Windows masaüstü uygulaması",
+  "author": "StudioDrive contributors",
+  "studiodriveServer": "https://drive.example.com",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "org.studiodrive.desktop",
+    "productName": "StudioDrive",
+    "protocols": [{ "name": "StudioDrive", "schemes": ["studiodrive"] }],
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "login.html",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "StudioDrive-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "StudioDrive'a yüklenecek öğe",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.data", "public.folder"]
+          }
+        ],
+        "NSAppleEventsUsageDescription": "StudioDrive, sürükleyip bıraktığınız dosyaların hangi Finder klasörüne indirileceğini bulmak için Finder'a bakar."
+      }
+    },
+    "nsis": {
+      "oneClick": true,
+      "include": "installer.nsh",
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StudioDrive",
+      "artifactName": "StudioDrive-Kurulum-${version}.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  }
+}

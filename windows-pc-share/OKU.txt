@@ -1,0 +1,9 @@
+StudioDrive — Bilgisayar paylaşımı (Windows)
+
+1) Sitede: Diğer araçlar → Bilgisayar bağla → bu bilgisayara ad verin → "Anahtar üret".
+2) Bu klasörde Kur.cmd'yi çalıştırın, anahtarı yapıştırın, paylaşmak istediğiniz disk/klasör yollarını yazın.
+3) Sonradan klasör eklemek için klasörü Paylas.cmd üzerine sürükleyin.
+4) Kaldırmak için Kaldir.cmd (dosyalarınıza dokunmaz).
+
+Bilgisayar açıkken paylaşımlar sitede "Bilgisayarlar" bölümünde canlı görünür, kapalıyken görünmez.
+Python 3 gerekir. Anahtar Windows'ta bu kullanıcıya özel şifreli saklanır.

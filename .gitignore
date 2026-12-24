@@ -1,0 +1,35 @@
+# Private runtime data, machine-specific state and credentials
+/.cloud-url
+/.remote-url
+/.session-url
+/connections.json
+/runtime/
+/.cache/
+/Dosyalar/
+/__pycache__/
+*.py[cod]
+*.dpapi
+*.log
+/.env
+/.env.*
+/cloud-hosting/studio-config.php
+/cloud-hosting/.studio-state/
+/cloud-hosting/studio-config.next.php
+
+# Generated archives, installers, user artwork and temporary review artifacts
+/backups/
+/downloads/
+/tools/
+/panel-onizleme.png
+/koyu-tema.png
+/_qa_server.py
+/.codex/
+
+# Release staging folders and zip backups
+/Yayin-*/
+*.zip
+*.zip.sha256
+*.bak
+
+# Kurulum ayarları (adres, yönetici e-postaları)
+/cloud-hosting/studio-site.php

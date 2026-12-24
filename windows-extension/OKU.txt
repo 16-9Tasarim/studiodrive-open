@@ -1,0 +1,12 @@
+﻿StudioDrive Windows eklentisi v1.3.0
+
+1. StudioDrive sunucunuzda (defaults.json içindeki adres) yetkili hesabınızla giriş yapın.
+2. Windows eklentisi > Eşleştirme kodu oluştur.
+3. ZIP dosyasını çıkarın, Kur.cmd dosyasını açıp kodu yapıştırın.
+
+Kod 10 dakika ve tek kullanım içindir; cihaz yetkisi 90 gün sürer. Yönetici/Python kurulumu gerekmez. Windows 11 sağ tık > Daha fazla seçenek göster.
+Ekle: hedefi seçerek tek sefer kopyalar, aynı adlı öğeyi değiştirmez. Boş klasörleri de oluşturur.
+Çıkar: sadece bu cihazdan gönderilmiş ve MD5 özeti değişmemiş dosyaları çöp kutusuna taşır. Boş klasörleri korur; bilgisayardaki asıllar silinmez.
+NAS hedefi için NAS köprüsü açık olmalıdır; Online Sunucu/Google Drive için Tailscale gerekmez.
+Cihazı panelden iptal edebilir veya Kaldir.cmd ile eklentiyi kaldırabilirsiniz.
+Uygulama penceresi/görev çubuğu için paneldeki Uygulamayı yükle düğmesini kullanın; PWA ve sağ tık eklentisi ayrıdır.
