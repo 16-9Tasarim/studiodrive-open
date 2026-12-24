@@ -11,6 +11,24 @@ Tasarım ve prodüksiyon ekipleri için web tabanlı, çok depolu dosya gezgini 
 - **Hesaplar:** e-posta doğrulamalı giriş, yönetici onayı, davet, artan giriş kilidi, güvenilir cihaz.
 - **AI Studio (isteğe bağlı):** Apple Silicon bir “AI PC” üzerinde ComfyUI + Ollama ile metinden görsel, düzenleme, video, 3D, seslendirme, altyazı; bulut sağlayıcıları (Claude, OpenAI, Gemini, Higgsfield, Magnific…) isteğe bağlı ve anahtarları yalnız sunucuda.
 
+## Yetkiler
+
+Amaç, FTP istemcisinin yerini tutabilen bir dosya yöneticisi; ama sunucu kodunu yalnız güvenilen hesaplar yönetebilsin.
+
+| | Yönetici (`owner`, `admins`) | Ofis (`office`) | Onaylı kullanıcı | Eşleştirilmiş cihaz (sağ tık eklentisi) |
+|---|:---:|:---:|:---:|:---:|
+| Olağan dosyalar: görme, indirme, yükleme, silme, geri yükleme | ✓ | ✓ | ✓ | yalnız yükleme ve kendi yüklediğini geri alma |
+| Barındırmadaki sunucu kodu ve gizli dosyalar (`.php`, `.htaccess`, `.env`, `web.config`…) | ✓ | ✓ | – | – |
+| Kullanıcı onayı, çöp kutusunu boşaltma, depolama ve bilgisayar bağlama | ✓ | – | – | – |
+| StudioDrive'ın kendi klasöründeki sistem dosyaları | – | – | – | – |
+
+- Yetkisi olmayan kullanıcı bu dosyaları listede görmez; klasörü ZIP olarak indirirse dosyalar ZIP'e girmez ve adları `_ZIPE_ALINMAYANLAR.txt` içinde yazılır.
+- Uygulamanın kendi klasörü herkese kapalıdır: ele geçirilen bir oturum StudioDrive'ın kodunu ya da ayarlarını StudioDrive üzerinden değiştiremez. Güncelleme FTP ile yapılır.
+- **`office` ve `admins` listelerine yalnız sunucunuzda kod çalıştırmasına güvendiğiniz kişileri yazın** ve bu hesaplarda iki adımlı doğrulamayı açın.
+- Klasör ya da depo bazında yetki yoktur: onaylı her kullanıcı bütün depoları görür.
+
+Kural tek yerde: `cloud-hosting/cloud-api.php` → `adminFiles()` ve `protectedHostedPath()`.
+
 ## Klasörler
 
 | Klasör | İçerik |
@@ -26,7 +44,7 @@ Tasarım ve prodüksiyon ekipleri için web tabanlı, çok depolu dosya gezgini 
 
 1. `cloud-hosting/` içeriğini barındırmadaki bir alan adı klasörüne yükleyin (klasör adı uygulamanın kendi koruma kuralında kullanılır).
 2. `cloud-hosting/studio-site.example.php` dosyasını `studio-site.php` adıyla kopyalayın; adresinizi, yönetici e-postanızı ve gönderen adresini yazın.
-3. `studio-config.php` dosyasını oluşturun: `<?php return ["google"=>[],"microsoft"=>[],"roots"=>["Projeler","Arşiv"]];` — `roots`, barındırma kökünde gezginde görünecek klasörlerdir.
+3. `studio-config.php` dosyasını oluşturun: `<?php return ["google"=>[],"microsoft"=>[],"roots"=>["Projeler","Arşiv"],"oauthKey"=>"…"];` — `roots`, barındırma kökünde gezginde görünecek klasörlerdir; `oauthKey` size özel 64 haneli gizli anahtardır (`php -r 'echo bin2hex(random_bytes(32));'`).
 4. Siteyi HTTPS ile açın, yönetici e-postasıyla kayıt olup doğrulayın. Google Drive bağlantısı ve bulut AI anahtarları uygulamadaki ayar pencerelerinden girilir.
 
 `studio-site.php`, `studio-config.php` ve `.studio-state/` Git'e girmez (`.gitignore`).
@@ -54,6 +72,8 @@ StudioDrive is a self-hosted file explorer that puts hosting folders, several Go
 
 An optional **AI Studio** drives ComfyUI and Ollama on an Apple Silicon "AI PC" through an outbound-only agent (image, edit, video, 3D, TTS, subtitles); cloud providers are optional and their keys stay on the server.
 
-**Setup:** upload `cloud-hosting/` to a PHP 8.2+ Apache host, copy `cloud-hosting/studio-site.example.php` to `studio-site.php` and fill in your URL and admin e-mail, create `studio-config.php` with your storage `roots`, and open the site over HTTPS. The UI is in Turkish.
+**Permissions:** admins and office accounts can manage every file in the hosting storage, including server code (`.php`, `.htaccess`, `.env`); other approved users do not see those files, and paired devices cannot upload them. Only admins approve users, empty the trash and connect storage. StudioDrive's own system files are off limits to everyone, so a stolen session cannot rewrite the app through the app. List only people you would trust to run code on your server under `office` and `admins`. There are no per-folder permissions: every approved user sees all storages.
+
+**Setup:** upload `cloud-hosting/` to a PHP 8.2+ Apache host, copy `cloud-hosting/studio-site.example.php` to `studio-site.php` and fill in your URL and admin e-mail, create `studio-config.php` with your storage `roots` and a random 64-hex-digit `oauthKey`, and open the site over HTTPS. The UI is in Turkish.
 
 License: MIT.
