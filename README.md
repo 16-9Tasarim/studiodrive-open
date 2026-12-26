@@ -49,6 +49,19 @@ Kural tek yerde: `cloud-hosting/cloud-api.php` → `adminFiles()` ve `protectedH
 
 `studio-site.php`, `studio-config.php` ve `.studio-state/` Git'e girmez (`.gitignore`).
 
+## Yerel panel (eski, Windows)
+
+Python 3.12 veya üstü gerekir:
+
+```bash
+pip install -r requirements.txt
+python server.py
+```
+
+Panel tarayıcıda açılır. Video önizlemesi için `ffmpeg`, EPS için Ghostscript, bulut depolamalar için `rclone` ayrıca kurulmalıdır; yoksa yalnız o özellikler çalışmaz. **NAS disklerini tara** düğmesi, Windows'ta harfle bağlanmış ağ disklerini listeye ekler; ağı taramaz.
+
+Testler: `python -m unittest test_features test_workspace test_media_desktop test_nas_discovery`
+
 ## AI PC (isteğe bağlı)
 
 Apple Silicon Mac, harici disk varsayılan olarak `/Volumes/StudioAI` (betiklerde değiştirilebilir). Sitede **AI Studio → Bilgisayar eşleştir** ile anahtar alın, sonra:

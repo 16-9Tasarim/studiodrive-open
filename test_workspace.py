@@ -1,7 +1,7 @@
 import unittest,tempfile,os,time,io,json,zipfile
 from pathlib import Path
 from unittest.mock import patch
-import server,features,cache_store as cache,file_operations as ops,archive_support as archive,trash_lifecycle as trash,html_preview as html,search_support as search,vector_support
+import server,features,cache_store as cache,file_operations as ops,archive_support as archive,trash_lifecycle as trash,html_preview as html,search_support as search,vector_support,local_tools
 from test_media_desktop import immediate
 
 class WorkspaceTests(unittest.TestCase):
@@ -55,6 +55,7 @@ class WorkspaceTests(unittest.TestCase):
             def end_headers(self):pass
         ticket=archive.prepare([{'source':0,'path':'Klasör','dir':True},{'source':0,'path':'b.txt','dir':False}]);h=Handler();archive.download(h,ticket['url'].split('=')[1]);self.assertEqual(h.status,200)
         with zipfile.ZipFile(io.BytesIO(h.wfile.buffer.getvalue())) as z:self.assertEqual(z.read('Klasör/a.txt'),b'a');self.assertEqual(z.read('b.txt'),b'b')
+    @unittest.skipUnless(local_tools.ghostscript(),'Ghostscript kurulu değil')
     def test_eps_real_render(self):
         p=self.drive/'test.eps';p.write_text('%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 60\n1 0 0 setrgbcolor\n0 0 100 60 rectfill\nshowpage\n%%EOF')
         im=vector_support.eps_image(p);self.assertEqual(im.size,(1000,1000))

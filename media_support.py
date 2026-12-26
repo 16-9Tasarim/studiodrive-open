@@ -1,6 +1,6 @@
 """Bounded video thumbnails, compatible proxies and HTTP byte-range streaming."""
 import hashlib, threading, subprocess, json, re, mimetypes,secrets,time
-import cache_store
+import cache_store,local_tools
 from pathlib import Path
 BASE=Path(__file__).parent
 CACHE=BASE/'.cache';CACHE.mkdir(exist_ok=True)
@@ -18,9 +18,9 @@ def serve_source(handler,ticket,head=False):
     if not d or d['expires']<time.time():raise ValueError('Medya kaynağı süresi doldu.')
     return stream_remote(handler,d['source'],d['path'],head=head)
 def ffmpeg():
-    exe=BASE/'tools'/'ffmpeg.exe'
-    if not exe.exists():raise ValueError('Video motoru henüz hazır değil.')
-    return str(exe)
+    exe=local_tools.ffmpeg()
+    if not exe:raise ValueError('Video motoru henüz hazır değil.')
+    return exe
 def local_file(s,p):
     import server
     if s['type']=='local':return Path(p)
@@ -36,7 +36,7 @@ def local_file(s,p):
             with cache_store.reserve(temp,size) as reservation:
                 proc=None
                 try:
-                    server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=0x08000000);written=0
+                    server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=local_tools.NO_WINDOW);written=0
                     with temp.open('wb') as out:
                         while True:
                             block=proc.stdout.read(1024*1024)
@@ -53,7 +53,7 @@ def local_file(s,p):
 def cache_key(p):return hashlib.sha256((str(p)+str(p.stat().st_mtime_ns)+str(p.stat().st_size)).encode()).hexdigest()
 def process(args,timeout):
     with LIMIT:
-        p=subprocess.run([ffmpeg(),'-hide_banner','-loglevel','error','-nostdin',*args],capture_output=True,timeout=timeout,creationflags=0x08000000)
+        p=subprocess.run([ffmpeg(),'-hide_banner','-loglevel','error','-nostdin',*args],capture_output=True,timeout=timeout,creationflags=local_tools.NO_WINDOW)
     if p.returncode:raise ValueError('Video önizlemesi oluşturulamadı. Dosya bozuk, codec desteklenmiyor veya disk alanı yetersiz olabilir.')
 def thumbnail(p):
     thumb=CACHE/(cache_key(p)+'-video.jpg')
@@ -103,7 +103,7 @@ def proxy_state(s,p):
         try:
             state['status']='running';remote=s['type']=='rclone';local=source_url(s,p) if remote else Path(p);whitelist='http,tcp' if remote else 'file,pipe,crypto,data';out=CACHE/((key if remote else cache_key(local))+'-proxy.mp4');temp=out.with_suffix('.part.mp4')
             if not out.exists():
-                probe=subprocess.run([ffmpeg(),'-hide_banner','-protocol_whitelist',whitelist,'-i',str(local)],capture_output=True,timeout=45,creationflags=0x08000000)
+                probe=subprocess.run([ffmpeg(),'-hide_banner','-protocol_whitelist',whitelist,'-i',str(local)],capture_output=True,timeout=45,creationflags=local_tools.NO_WINDOW)
                 duration=re.search(r'Duration: (\d+):(\d+):(\d+(?:\.\d+)?)',probe.stderr.decode(errors='replace'))
                 seconds=sum(float(v)*m for v,m in zip(duration.groups(),(3600,60,1))) if duration else 900
                 budget=max(32_000_000,int(seconds*450_000+5_000_000))
@@ -151,7 +151,7 @@ def download_remote(handler,s,p,name):
     import server
     from urllib.parse import quote
     meta=json.loads(server.run(['rclone','lsjson',str(p),'--stat']));server.credentials.activate()
-    proc=subprocess.Popen(['rclone','cat',str(p)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=0x08000000)
+    proc=subprocess.Popen(['rclone','cat',str(p)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=local_tools.NO_WINDOW)
     try:
         handler.send_response(200);handler.send_header('Content-Type',mimetypes.guess_type(name)[0] or 'application/octet-stream');handler.send_header('Content-Length',str(meta['Size']));handler.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+quote(name));handler.end_headers()
         while True:
@@ -177,7 +177,7 @@ def stream_remote(handler,s,p,head=False):
     if partial:handler.send_header('Content-Range',f'bytes {start}-{end}/{total}')
     handler.end_headers()
     if head:return
-    server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p),'--offset',str(start),'--count',str(max(0,end-start+1)),'--timeout','60s','--contimeout','15s'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=0x08000000)
+    server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p),'--offset',str(start),'--count',str(max(0,end-start+1)),'--timeout','60s','--contimeout','15s'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=local_tools.NO_WINDOW)
     try:
         left=end-start+1
         while left>0:

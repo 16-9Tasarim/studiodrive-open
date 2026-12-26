@@ -1,11 +1,11 @@
 """Queued folder/file operations; moves retain a recoverable source copy."""
 import subprocess,uuid,shutil,time,os
 from pathlib import Path
-import features
+import features,local_tools
 def exists(s,p):
     import server
     if s['type']=='local':return p.exists()
-    server.credentials.activate();r=subprocess.run(['rclone','lsjson',str(p),'--stat'],capture_output=True,timeout=45,creationflags=0x08000000)
+    server.credentials.activate();r=subprocess.run(['rclone','lsjson',str(p),'--stat'],capture_output=True,timeout=45,creationflags=local_tools.NO_WINDOW)
     if not r.returncode:return True
     if r.returncode in (3,4):return False
     raise ValueError('Hedef kontrol edilemedi: '+r.stderr.decode(errors='replace')[-250:])

@@ -12,7 +12,7 @@ DATA=BASE/'Dosyalar'; DATA.mkdir(exist_ok=True)
 CACHE=BASE/'.cache'; CACHE.mkdir(exist_ok=True)
 CONFIG=BASE/'connections.json'
 TOKEN=secrets.token_urlsafe(32)
-import nas_discovery
+import nas_discovery, local_tools
 import features, credentials, media_support, desktop_support, cache_store, search_support, file_operations, archive_support, trash_lifecycle, html_preview, vector_support
 credentials.activate()
 if os.environ.get('STUDIO_ACCESS_TOKEN'):TOKEN=os.environ['STUDIO_ACCESS_TOKEN']
@@ -26,7 +26,7 @@ def modified_stamp(value):
 def run(args):
     if args and args[0]=='rclone':credentials.activate()
     timeout=45 if len(args)>1 and args[1] in ('lsjson','lsd','size') else 14400
-    p=subprocess.run(args,capture_output=True,timeout=timeout,creationflags=0x08000000)
+    p=subprocess.run(args,capture_output=True,timeout=timeout,creationflags=local_tools.NO_WINDOW)
     if p.returncode: raise ValueError(p.stderr.decode(errors='replace')[-600:])
     return p.stdout
 def target(q):
@@ -78,6 +78,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=='/scope-ui.js':return self.send((BASE/'scope-ui.js').read_bytes(),mime='text/javascript; charset=utf-8')
             if u.path=='/cloud-connect.js':return self.send((BASE/'cloud-connect.js').read_bytes(),mime='text/javascript; charset=utf-8')
             if u.path=='/home-ui.js':return self.send((BASE/'home-ui.js').read_bytes(),mime='text/javascript; charset=utf-8')
+            if u.path=='/neutral-theme.js':return self.send((BASE/'neutral-theme.js').read_bytes(),mime='text/javascript; charset=utf-8')
             if u.path=='/workspace-ui.js':return self.send((BASE/'workspace-ui.js').read_bytes(),mime='text/javascript; charset=utf-8')
             if u.path=='/api/search':return self.send(search_support.search(q.get('q',[''])[0],int(q['source'][0]) if q.get('source') else None,q.get('root',[''])[0],int(q['priority'][0]) if q.get('priority') else None,q.get('priority_root',[''])[0]))
             if u.path=='/api/nas-discovery': return self.send(nas_discovery.STATUS)
@@ -230,7 +231,8 @@ if __name__=='__main__':
     port=int(os.environ.get('STUDIO_PORT','8765'))
     media_support.PORT=port
     class Server(ThreadingHTTPServer):
-        allow_reuse_address=False
+        # Windows would let two panels share the port; elsewhere this only allows a quick restart.
+        allow_reuse_address=os.name!='nt'
     http=Server(('0.0.0.0',port),Handler)
     url=f'http://localhost:{port}/?key={TOKEN}'
     (BASE/'.session-url').write_text(url)
