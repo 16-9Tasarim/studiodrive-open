@@ -2,7 +2,7 @@
 import time,secrets,threading,zipfile,subprocess,json,os,shutil
 from pathlib import Path,PurePosixPath
 from urllib.parse import quote
-import features
+import features,local_tools
 TICKETS={};LOCK=threading.RLock()
 def prepare(items):
     if not items or len(items)>1000:raise ValueError('1–1000 öğe seçin.')
@@ -63,7 +63,7 @@ def download(handler,ticket):
                         if s['type']=='local':
                             with p.open('rb') as inp:shutil.copyfileobj(inp,out,1024*1024)
                         else:
-                            server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p),'--timeout','60s','--contimeout','15s'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=0x08000000)
+                            server.credentials.activate();proc=subprocess.Popen(['rclone','cat',str(p),'--timeout','60s','--contimeout','15s'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=local_tools.NO_WINDOW)
                             try:
                                 copied=0
                                 while True:

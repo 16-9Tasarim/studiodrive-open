@@ -1,5 +1,6 @@
 """Accent/separator tolerant search with bounded background traversal."""
 import unicodedata,re,difflib,time,threading,os,subprocess,json
+import local_tools
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 INDEX={};LOCK=threading.RLock();POOL=ThreadPoolExecutor(max_workers=2)
@@ -35,7 +36,7 @@ def ensure(source,root):
                 try:
                     s,p=server.target({'source':[str(source)],'path':[rel]})
                     if s['type']=='rclone':
-                        server.credentials.activate();proc=subprocess.run(['rclone','lsjson',str(p)],capture_output=True,timeout=20,creationflags=0x08000000)
+                        server.credentials.activate();proc=subprocess.run(['rclone','lsjson',str(p)],capture_output=True,timeout=20,creationflags=local_tools.NO_WINDOW)
                         if proc.returncode:raise ValueError('Uzak klasör okunamadı')
                         children=[(e['Name'],e['IsDir']) for e in json.loads(proc.stdout)]
                     else:

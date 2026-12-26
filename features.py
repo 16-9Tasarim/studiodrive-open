@@ -1,5 +1,5 @@
 """Transfer queue, safe URL imports, folder watches and daily health checks."""
-import json, os, time, threading, uuid, shutil, subprocess, tempfile, socket, ipaddress
+import json, os, time, threading, uuid, shutil, subprocess, tempfile, socket, ipaddress, local_tools
 from pathlib import Path
 from urllib.parse import urlparse, unquote, parse_qs, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -151,11 +151,11 @@ def health():
             if s['path'].startswith('\\\\'):report['alerts'].append(s['name']+': NAS fiziksel disk SMART verisi SMB üzerinden okunamıyor. NAS yönetiminde SMART izlemesi gerekli.')
         except OSError:report['alerts'].append(s['name']+': depolama erişilemiyor')
     save('health.json',report)
-    if report['alerts']:
+    if report['alerts'] and os.name=='nt':
         # Desktop warning is independent of the browser, while the user is logged in.
         message='StudioDrive: '+str(len(report['alerts']))+' disk uyarısı. Ayrıntılar için paneli açın.'
         script="Add-Type -AssemblyName System.Windows.Forms; $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Warning; $n.Visible=$true; $n.ShowBalloonTip(15000,'StudioDrive disk kontrolü','"+message+"',[System.Windows.Forms.ToolTipIcon]::Warning); Start-Sleep -Seconds 16; $n.Dispose()"
-        subprocess.Popen(['powershell','-NoProfile','-WindowStyle','Hidden','-Command',script],creationflags=0x08000000)
+        subprocess.Popen(['powershell','-NoProfile','-WindowStyle','Hidden','-Command',script],creationflags=local_tools.NO_WINDOW)
     return report
 def status():
     return {'jobs':JOBS[-30:],'watches':[{k:v for k,v in w.items() if k!='files'} for w in read('watches.json',[])],'health':read('health.json',{'alerts':['İlk disk kontrolü bekleniyor']}),'sources':len(__import__('server').sources())}

@@ -1,7 +1,7 @@
 import unittest,tempfile,io,time,hashlib,subprocess
 from pathlib import Path
 from unittest.mock import patch
-import server,features,media_support as media,desktop_support as desktop,cache_store
+import server,features,media_support as media,desktop_support as desktop,cache_store,local_tools
 
 def immediate(title,fn):
     j={'id':'test','title':title,'bytes':0,'status':'running'}
@@ -53,6 +53,7 @@ class StreamTests(unittest.TestCase):
             for request,expected in [('bytes=2-5',b'2345'),('bytes=-3',b'789'),('bytes=8-',b'89')]:
                 h=Fake(request);media.stream(h,p);self.assertEqual(h.status,206);self.assertEqual(h.wfile.getvalue(),expected)
             h=Fake('bytes=20-30');media.stream(h,p);self.assertEqual(h.status,416)
+    @unittest.skipUnless(local_tools.ffmpeg(),'ffmpeg kurulu değil')
     def test_real_thumbnail_and_transcode(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);p=root/'sample.mkv'

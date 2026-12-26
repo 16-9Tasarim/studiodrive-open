@@ -1,7 +1,7 @@
 """Permanent purge is confined to registered trash paths; 30 day retention."""
 import time,shutil,subprocess
 from pathlib import Path
-import features,desktop_support
+import features,desktop_support,local_tools
 RETENTION=30*24*3600
 def delete_item(item):
     import server
@@ -22,7 +22,7 @@ def delete_item(item):
         else:p.unlink(missing_ok=True)
     else:
         server.credentials.activate();command='purge' if item.get('dir') else 'deletefile'
-        r=subprocess.run(['rclone',command,str(p)],capture_output=True,timeout=3600,creationflags=0x08000000)
+        r=subprocess.run(['rclone',command,str(p)],capture_output=True,timeout=3600,creationflags=local_tools.NO_WINDOW)
         if r.returncode not in (0,3,4):raise ValueError('Uzak çöp kutusu öğesi silinemedi.')
     with desktop_support.LOCK:features.save('trash.json',[r for r in features.read('trash.json',[]) if r['id']!=item['id']])
 def purge(expired_only=False):
